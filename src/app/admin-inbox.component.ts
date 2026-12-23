@@ -22,7 +22,7 @@ import { BookingRequestsComponent } from './booking-requests.component';
   standalone: true,
   imports: [TooltipDirective, DatePipe, FormsModule, EncodeUriComponentPipe, MatIconModule, RouterLink, BookingRequestsComponent],
   template: `
-    <div class="h-full flex flex-col -m-8">
+    <div class="h-full flex flex-col -m-4 md:-m-8">
       @if (subService.tier() === 'free' && enquiriesCount() >= 10) {
         <div class="px-8 py-4 bg-amber-50 border-b border-amber-200 flex items-center justify-between shrink-0">
           <div class="flex items-center gap-3">
@@ -45,11 +45,11 @@ import { BookingRequestsComponent } from './booking-requests.component';
         </div>
       }
       <div class="px-8 pt-4 bg-white shrink-0"><app-booking-requests [compact]="true"></app-booking-requests></div>
-      <div class="px-8 py-5 border-b border-gray-200 bg-white flex justify-between items-center shrink-0">
+      <div class="px-4 md:px-8 py-3 md:py-5 border-b border-gray-200 bg-white flex justify-between items-center gap-3 shrink-0">
         <h2 class="text-xl font-bold tracking-tight text-gray-900">Enquiries</h2>
         <div class="relative">
           <mat-icon class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">search</mat-icon>
-          <input type="search" aria-label="Search enquiries" placeholder="Search..." [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" class="pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none w-64 shadow-sm bg-gray-50">
+          <input type="search" aria-label="Search enquiries" placeholder="Search..." [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" class="pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none w-40 sm:w-64 shadow-sm bg-gray-50">
         </div>
       </div>
       
@@ -70,7 +70,7 @@ import { BookingRequestsComponent } from './booking-requests.component';
 
       <div class="flex-1 flex flex-col md:flex-row overflow-hidden bg-[#F5F5F7]">
         <!-- List -->
-        <div class="w-full md:w-80 shrink-0 border-b md:border-b-0 md:border-r border-gray-200 bg-white overflow-y-auto h-1/2 md:h-full">
+        <div class="w-full md:w-80 shrink-0 border-b md:border-b-0 md:border-r border-gray-200 bg-white overflow-y-auto h-1/2 md:h-full" [class.max-md:hidden]="selectedEnquiry()">
           @if (filteredEnquiries.length === 0) {
             <div class="p-8 text-center text-gray-500">
                <p class="text-sm font-medium">No enquiries found.</p>
@@ -112,18 +112,21 @@ import { BookingRequestsComponent } from './booking-requests.component';
         </div>
 
         <!-- Detail View -->
-        <div class="flex-1 overflow-y-auto p-8">
+        <div class="flex-1 overflow-y-auto p-3 sm:p-8" data-testid="enquiry-detail" tabindex="-1">
+          @if (selectedEnquiry()) {
+            <button type="button" (click)="backToList()" data-testid="back-to-enquiries" class="md:hidden mb-3 inline-flex items-center gap-1 text-sm font-bold text-blue-700"><mat-icon class="text-[18px]" aria-hidden="true">arrow_back</mat-icon> Back to enquiries</button>
+          }
           @if (selectedEnquiry(); as enquiry) {
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 max-w-3xl mx-auto flex flex-col">
-              <div class="flex justify-between items-start mb-8 pb-6 border-b border-gray-100">
-                <div>
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-8 max-w-3xl mx-auto flex flex-col">
+              <div class="flex flex-col sm:flex-row sm:justify-between items-start gap-3 mb-8 pb-6 border-b border-gray-100">
+                <div class="min-w-0 max-w-full">
                   <h3 class="text-2xl font-black text-gray-900 mb-2">{{ enquiry.name }}</h3>
-                  <div class="flex gap-4 text-sm text-gray-500 font-medium">
-                    <a bfTip="Opens your email app to email this customer." [href]="'mailto:' + enquiry.email" class="flex items-center gap-1 hover:text-blue-600 transition-colors"><mat-icon class="text-[18px]">email</mat-icon> {{ enquiry.email }}</a>
-                    <a bfTip="Calls this customer (on a phone) or opens your calling app." [href]="'tel:' + enquiry.phone" class="flex items-center gap-1 hover:text-blue-600 transition-colors"><mat-icon class="text-[18px]">phone</mat-icon> {{ enquiry.phone || 'N/A' }}</a>
+                  <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-500 font-medium">
+                    <a bfTip="Opens your email app to email this customer." [href]="'mailto:' + enquiry.email" class="flex items-center gap-1 min-w-0 max-w-full break-all hover:text-blue-600 transition-colors"><mat-icon class="text-[18px]">email</mat-icon> {{ enquiry.email }}</a>
+                    <a bfTip="Calls this customer (on a phone) or opens your calling app." [href]="'tel:' + enquiry.phone" class="flex items-center gap-1 whitespace-nowrap hover:text-blue-600 transition-colors"><mat-icon class="text-[18px]">phone</mat-icon> {{ enquiry.phone || 'N/A' }}</a>
                   </div>
                 </div>
-                <select [ngModel]="enquiry.status" (ngModelChange)="updateStatus(enquiry.id, $event)" class="bg-gray-50 border border-gray-200 text-gray-700 text-xs font-bold rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2 outline-none uppercase tracking-wider">
+                <select [ngModel]="enquiry.status" (ngModelChange)="updateStatus(enquiry.id, $event)" aria-label="Enquiry status" class="shrink-0 max-w-full bg-gray-50 border border-gray-200 text-gray-700 text-xs font-bold rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2 outline-none uppercase tracking-wider">
                   @for (status of customization().rules.statuses; track status) {
                     <option [value]="status">{{ status }}</option>
                   }
@@ -152,7 +155,7 @@ import { BookingRequestsComponent } from './booking-requests.component';
                 }
               </section>
 
-              <div class="grid grid-cols-2 gap-6 mb-8">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
                 <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
                   <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Service Interest</p>
                   <p class="font-bold text-gray-900">{{ enquiry.serviceInterest }}</p>
@@ -163,7 +166,9 @@ import { BookingRequestsComponent } from './booking-requests.component';
                 </div>
                 <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
                   <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Suggested Next Action</p>
-                  <input aria-label="What's next?" type="text" [ngModel]="enquiry.nextAction" (ngModelChange)="updateField(enquiry.id, 'nextAction', $event)" class="w-full bg-transparent border-b border-gray-200 focus:border-blue-500 outline-none font-bold text-blue-600 text-sm py-1" placeholder="What's next?">
+                  <input aria-label="What's next?" type="text" [ngModel]="enquiry.nextAction" (ngModelChange)="updateField(enquiry.id, 'nextAction', $event)" class="hidden sm:block w-full bg-transparent border-b border-gray-200 focus:border-blue-500 outline-none font-bold text-blue-600 text-sm py-1" placeholder="What's next?">
+                  <!-- Phones: a wrapping box so the whole next action is readable. -->
+                  <textarea aria-label="What's next?" rows="2" [ngModel]="enquiry.nextAction" (ngModelChange)="updateField(enquiry.id, 'nextAction', $event)" class="sm:hidden w-full resize-none bg-transparent border-b border-gray-200 focus:border-blue-500 outline-none font-bold text-blue-600 text-sm py-1" placeholder="What's next?"></textarea>
                 </div>
                 <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
                   <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Follow-up Date</p>
@@ -171,7 +176,7 @@ import { BookingRequestsComponent } from './booking-requests.component';
                 </div>
               </div>
 
-              <div class="grid grid-cols-2 gap-6 mb-8">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
                 <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
                   <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Last Contacted</p>
                   <input type="date" [ngModel]="enquiry.lastContactedDate" (ngModelChange)="updateField(enquiry.id, 'lastContactedDate', $event)" class="w-full bg-transparent outline-none font-bold text-gray-900 text-sm py-1 cursor-pointer">
@@ -375,7 +380,20 @@ export class AdminInboxComponent {
 
   selectEnquiry(enquiry: Enquiry) {
     this.selectedEnquiry.set(enquiry);
+    // On phones the list gives way to the details; start the details at the top.
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setTimeout(() => {
+        const pane = document.querySelector<HTMLElement>('[data-testid="enquiry-detail"]');
+        if (!pane) return;
+        pane.scrollTop = 0;
+        pane.focus({ preventScroll: true });
+      }, 0);
+    }
     this.copySuccess = false;
+  }
+
+  backToList() {
+    this.selectedEnquiry.set(null);
   }
 
   updateStatus(id: string, status: string) {
